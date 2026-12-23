@@ -1,44 +1,62 @@
 
 {% extends "base.html" %}
 
-{% block title %}Data Cleaning{% endblock %}
+{% block title %}Data Cleaning | Data Investigation{% endblock %}
+{% block page_name %}Data Cleaning{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Data Cleaning</h2>
-    <p class="text-secondary">{{ dataset_name }}</p>
+<div class="page-heading">
+    <span class="eyebrow">DATA PREPARATION</span>
+    <h1>Data Cleaning</h1>
+    <p>Identify and handle data quality issues before analysis.</p>
+    <div class="mt-3">
+        <span class="badge-soft">
+            <i class="bi bi-file-earmark me-1"></i>{{ dataset_name }}
+        </span>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Rows</small>
-            <h3>{{ rows }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Total Records</span>
+            <strong class="metric-value">{{ "{:,}".format(rows|int) }}</strong>
+            <small class="text-secondary">Current dataset size</small>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Missing Values</small>
-            <h3>{{ missing }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Missing Values</span>
+            <strong class="metric-value">{{ "{:,}".format(missing|int) }}</strong>
+            <small class="text-secondary">Values requiring review</small>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Duplicate Rows</small>
-            <h3>{{ duplicates }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Duplicate Rows</span>
+            <strong class="metric-value">{{ "{:,}".format(duplicates|int) }}</strong>
+            <small class="text-secondary">Potential repeated records</small>
         </div>
     </div>
 </div>
 
 <form action="{{ url_for('cleaning.cleaning_preview') }}" method="POST">
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">Missing Values</h5>
+    <div class="card p-4 mb-4">
 
-        <label class="form-label">Select Treatment</label>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 01</span>
+                <h5>Missing Values Treatment</h5>
+                <p>Choose how missing data should be handled.</p>
+            </div>
+            <div class="section-icon"><i class="bi bi-grid-3x3-gap"></i></div>
+        </div>
+
+        <label class="form-label">Treatment Strategy</label>
 
         <select name="missing_strategy" class="form-select">
             <option value="keep">Keep Missing Values</option>
@@ -49,74 +67,111 @@
             <option value="constant">Fill with Custom Value</option>
         </select>
 
-        <label class="form-label mt-3">Custom Fill Value</label>
-        <input type="text" name="fill_value" class="form-control" value="Unknown">
+        <label class="form-label mt-4">Custom Fill Value</label>
+
+        <input type="text"
+               name="fill_value"
+               class="form-control"
+               value="Unknown">
+
+        <div class="form-hint mt-2">
+            <i class="bi bi-info-circle me-1"></i>
+            The custom value is used when Constant Value is selected.
+        </div>
     </div>
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">Duplicate & Text Cleaning</h5>
+    <div class="card p-4 mb-4">
 
-        <div class="form-check mb-3">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 02</span>
+                <h5>Duplicate & Text Cleaning</h5>
+                <p>Choose additional cleaning operations.</p>
+            </div>
+            <div class="section-icon"><i class="bi bi-brush"></i></div>
+        </div>
+
+        <label class="setting-row">
+            <span class="setting-icon"><i class="bi bi-copy"></i></span>
+            <span class="setting-content">
+                <strong>Remove Duplicate Rows</strong>
+                <small>Remove repeated records from the dataset.</small>
+            </span>
             <input class="form-check-input"
                    type="checkbox"
                    name="remove_duplicates"
                    id="remove_duplicates"
                    checked>
+        </label>
 
-            <label class="form-check-label" for="remove_duplicates">
-                Remove duplicate rows
-            </label>
-        </div>
-
-        <div class="form-check">
+        <label class="setting-row">
+            <span class="setting-icon"><i class="bi bi-text-left"></i></span>
+            <span class="setting-content">
+                <strong>Trim Text Values</strong>
+                <small>Remove unnecessary spaces from text values.</small>
+            </span>
             <input class="form-check-input"
                    type="checkbox"
                    name="trim_text"
                    id="trim_text"
                    checked>
-
-            <label class="form-check-label" for="trim_text">
-                Remove extra spaces from text values
-            </label>
-        </div>
+        </label>
     </div>
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">Outlier Treatment</h5>
+    <div class="card p-4 mb-4">
 
-        <label class="form-label">Select Treatment</label>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 03</span>
+                <h5>Outlier Treatment</h5>
+                <p>Detect or manage unusual numerical observations.</p>
+            </div>
+            <div class="section-icon"><i class="bi bi-activity"></i></div>
+        </div>
 
-        <select name="outlier_action" class="form-select mb-3">
+        <label class="form-label">Outlier Strategy</label>
+
+        <select name="outlier_action" class="form-select mb-4">
             <option value="none">Detect Only - No Changes</option>
             <option value="cap">Cap Outliers Using IQR</option>
             <option value="remove">Remove Rows Containing Outliers</option>
         </select>
 
-        <label class="form-label">Select Numeric Columns</label>
+        <label class="form-label mb-3">Select Numeric Columns</label>
 
+        {% if numeric_columns %}
         <div class="row">
             {% for column in numeric_columns %}
-            <div class="col-md-4 mb-2">
-                <div class="form-check">
+            <div class="col-md-4 col-sm-6 mb-2">
+                <label class="column-option">
                     <input class="form-check-input"
                            type="checkbox"
                            name="outlier_columns"
                            value="{{ column }}"
                            id="outlier_{{ loop.index }}">
-
-                    <label class="form-check-label"
-                           for="outlier_{{ loop.index }}">
-                        {{ column }}
-                    </label>
-                </div>
+                    <span>{{ column }}</span>
+                </label>
             </div>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-state compact">
+            <i class="bi bi-info-circle"></i>
+            <span>No numeric columns available for outlier treatment.</span>
+        </div>
+        {% endif %}
     </div>
 
-    <button type="submit" class="btn btn-primary w-100">
-        Preview Cleaning Results
-    </button>
+    <div class="action-footer">
+        <div>
+            <strong>Ready to review your cleaning operations?</strong>
+            <small>Your original data will remain unchanged until you apply the preview.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-eye me-2"></i>Preview Cleaning Results
+        </button>
+    </div>
 
 </form>
 

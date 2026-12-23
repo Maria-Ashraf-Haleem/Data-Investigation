@@ -1,30 +1,33 @@
 
 {% extends "base.html" %}
 
-{% block title %}Exploratory Data Analysis{% endblock %}
+{% block title %}EDA & Insights | Data Investigation{% endblock %}
+{% block page_name %}EDA & Insights{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Exploratory Data Analysis</h2>
-    <p class="text-secondary">
-        Explore statistical summaries, distributions and relationships.
-    </p>
+<div class="page-heading">
+    <span class="eyebrow">EXPLORATORY ANALYSIS</span>
+    <h1>Discover Your Data</h1>
+    <p>Explore statistical summaries, distributions and relationships between variables.</p>
 </div>
 
 <div class="row g-3 mb-4">
 
-    {% for label, value in [
-        ("Rows", summary.rows),
-        ("Columns", summary.columns),
-        ("Numeric Columns", summary.numeric_count),
-        ("Categorical Columns", summary.categorical_count)
+    {% for label, value, icon in [
+        ("Total Records", summary.rows, "bi-database"),
+        ("Total Variables", summary.columns, "bi-columns-gap"),
+        ("Numeric Columns", summary.numeric_count, "bi-123"),
+        ("Categorical Columns", summary.categorical_count, "bi-tags")
     ] %}
 
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">{{ label }}</small>
-            <h3>{{ value }}</h3>
+    <div class="col-6 col-md-3">
+        <div class="card metric-card h-100">
+            <span class="metric-label">{{ label }}</span>
+            <strong class="metric-value">{{ "{:,}".format(value|int) }}</strong>
+            <div class="metric-icon metric-sage mt-2">
+                <i class="bi {{ icon }}"></i>
+            </div>
         </div>
     </div>
 
@@ -32,47 +35,91 @@
 
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Descriptive Statistics</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">NUMERICAL ANALYSIS</span>
+            <h5>Descriptive Statistics</h5>
+            <p>Understand the central tendency and spread of numeric variables.</p>
+        </div>
+        <div class="section-icon"><i class="bi bi-calculator"></i></div>
+    </div>
 
     {% if statistics is not none %}
         <div class="table-responsive">
             {{ statistics.to_html(classes="data-table", border=0) | safe }}
         </div>
     {% else %}
-        <p class="text-secondary">No numerical columns are available.</p>
+        <div class="empty-state">
+            <i class="bi bi-bar-chart"></i>
+            <strong>No numerical columns available</strong>
+            <span>Descriptive statistics require numeric variables.</span>
+        </div>
     {% endif %}
+
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Frequency Distributions</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">CATEGORICAL ANALYSIS</span>
+            <h5>Frequency Distributions</h5>
+            <p>Review the frequency of values in selected categorical columns.</p>
+        </div>
+        <div class="section-icon"><i class="bi bi-list-columns"></i></div>
+    </div>
 
     <form method="GET" action="{{ url_for('analysis.analysis_page') }}">
-        <label class="form-label">Select Columns</label>
 
-        <select name="frequency_columns" class="form-select mb-3" multiple>
+        <label class="form-label">Select Categorical Columns</label>
+
+        <select name="frequency_columns"
+                class="form-select mb-3"
+                multiple
+                size="5">
+
             {% for column in categorical_columns %}
                 <option value="{{ column }}"
                     {% if column in frequency_columns %}selected{% endif %}>
                     {{ column }}
                 </option>
             {% endfor %}
+
         </select>
 
-        <button class="btn btn-primary">Analyze Frequencies</button>
+        <div class="form-hint mb-3">
+            Hold Ctrl to select multiple columns.
+        </div>
+
+        <button class="btn btn-primary">
+            <i class="bi bi-bar-chart me-2"></i>Analyze Frequencies
+        </button>
+
     </form>
 
     {% for column, table in frequencies.items() %}
-        <h6 class="fw-bold mt-4">{{ column }}</h6>
-
-        <div class="table-responsive">
-            {{ table.to_html(classes="data-table", index=False, border=0) | safe }}
+        <div class="subsection-divider">
+            <h6 class="fw-bold">{{ column }}</h6>
+            <div class="table-responsive">
+                {{ table.to_html(classes="data-table", index=False, border=0) | safe }}
+            </div>
         </div>
     {% endfor %}
+
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">GroupBy & Aggregation</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">AGGREGATED ANALYSIS</span>
+            <h5>GroupBy & Aggregation</h5>
+            <p>Summarize numerical values across groups.</p>
+        </div>
+        <div class="section-icon"><i class="bi bi-diagram-2"></i></div>
+    </div>
 
     <form method="POST" action="{{ url_for('analysis.group_analysis') }}">
 
@@ -80,7 +127,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Group By Column</label>
-
                 <select name="group_column" class="form-select" required>
                     {% for column in categorical_columns %}
                         <option value="{{ column }}"
@@ -100,7 +146,6 @@
 
             <div class="col-md-4">
                 <label class="form-label">Value Column</label>
-
                 <select name="value_column" class="form-select" required>
                     {% for column in numeric_columns %}
                         <option value="{{ column }}"
@@ -112,8 +157,7 @@
             </div>
 
             <div class="col-md-4">
-                <label class="form-label">Aggregation</label>
-
+                <label class="form-label">Aggregation Method</label>
                 <select name="aggregation" class="form-select">
                     {% for method in ["count", "sum", "mean", "median", "min", "max", "std"] %}
                         <option value="{{ method }}"
@@ -126,34 +170,51 @@
 
         </div>
 
-        <button class="btn btn-primary mt-3">Run Group Analysis</button>
+        <button class="btn btn-primary mt-4">
+            <i class="bi bi-play-fill me-2"></i>Run Group Analysis
+        </button>
 
     </form>
 
     {% if group_result %}
-        <div class="table-responsive mt-4">
-            {{ group_result | safe }}
+        <div class="subsection-divider">
+            <h6 class="fw-bold mb-3">Analysis Results</h6>
+            <div class="table-responsive">
+                {{ group_result | safe }}
+            </div>
         </div>
     {% endif %}
+
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Correlation Analysis</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">RELATIONSHIP ANALYSIS</span>
+            <h5>Correlation Analysis</h5>
+            <p>Explore relationships between numerical variables.</p>
+        </div>
+        <div class="section-icon"><i class="bi bi-grid-3x3"></i></div>
+    </div>
 
     {% if correlation %}
         <div class="table-responsive">
             {{ correlation | safe }}
         </div>
     {% else %}
-        <p class="text-secondary">
-            At least two numeric columns are required for correlation analysis.
-        </p>
+        <div class="empty-state">
+            <i class="bi bi-info-circle"></i>
+            <strong>Correlation analysis is unavailable</strong>
+            <span>At least two numeric columns are required.</span>
+        </div>
     {% endif %}
+
 </div>
 
 <a href="{{ url_for('visualization.visualization_page') }}"
    class="btn btn-primary">
-    Open Interactive Visualization
+    <i class="bi bi-pie-chart me-2"></i>Open Interactive Visualization
 </a>
 
 {% endblock %}
