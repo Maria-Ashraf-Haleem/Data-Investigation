@@ -1,0 +1,41 @@
+from flask import Flask, jsonify
+
+from config import Config
+from app.routes.main import main_bp
+from app.routes.health import health_bp
+
+
+def create_app(config_class=Config):
+    app = Flask(
+        __name__,
+        template_folder="../templates",
+        static_folder="../static"
+    )
+
+    app.config.from_object(config_class)
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(health_bp)
+
+    @app.errorhandler(404)
+    def not_found(error):
+        return jsonify({
+            "status": "error",
+            "message": "Resource not found"
+        }), 404
+
+    @app.errorhandler(413)
+    def file_too_large(error):
+        return jsonify({
+            "status": "error",
+            "message": "File exceeds the 50 MB limit"
+        }), 413
+
+    @app.errorhandler(500)
+    def internal_error(error):
+        return jsonify({
+            "status": "error",
+            "message": "Internal server error"
+        }), 500
+
+    return app

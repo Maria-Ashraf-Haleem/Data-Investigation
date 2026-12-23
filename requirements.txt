@@ -1,7 +1,7 @@
-
 Flask
 pandas
 numpy
+scipy
 openpyxl
 xlsxwriter
 matplotlib
