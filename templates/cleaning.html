@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Cleaning{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Data Cleaning</h2>
+    <p class="text-secondary">{{ dataset_name }}</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Rows</small>
+            <h3>{{ rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Missing Values</small>
+            <h3>{{ missing }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Duplicate Rows</small>
+            <h3>{{ duplicates }}</h3>
+        </div>
+    </div>
+</div>
+
+<form action="{{ url_for('cleaning.cleaning_preview') }}" method="POST">
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Missing Values</h5>
+
+        <label class="form-label">Select Treatment</label>
+
+        <select name="missing_strategy" class="form-select">
+            <option value="keep">Keep Missing Values</option>
+            <option value="drop_rows">Remove Rows with Missing Values</option>
+            <option value="mean">Fill Numeric Columns with Mean</option>
+            <option value="median">Fill Numeric Columns with Median</option>
+            <option value="mode">Fill with Mode</option>
+            <option value="constant">Fill with Custom Value</option>
+        </select>
+
+        <label class="form-label mt-3">Custom Fill Value</label>
+        <input type="text" name="fill_value" class="form-control" value="Unknown">
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Duplicate & Text Cleaning</h5>
+
+        <div class="form-check mb-3">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="remove_duplicates"
+                   id="remove_duplicates"
+                   checked>
+
+            <label class="form-check-label" for="remove_duplicates">
+                Remove duplicate rows
+            </label>
+        </div>
+
+        <div class="form-check">
+            <input class="form-check-input"
+                   type="checkbox"
+                   name="trim_text"
+                   id="trim_text"
+                   checked>
+
+            <label class="form-check-label" for="trim_text">
+                Remove extra spaces from text values
+            </label>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">Outlier Treatment</h5>
+
+        <label class="form-label">Select Treatment</label>
+
+        <select name="outlier_action" class="form-select mb-3">
+            <option value="none">Detect Only - No Changes</option>
+            <option value="cap">Cap Outliers Using IQR</option>
+            <option value="remove">Remove Rows Containing Outliers</option>
+        </select>
+
+        <label class="form-label">Select Numeric Columns</label>
+
+        <div class="row">
+            {% for column in numeric_columns %}
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="outlier_columns"
+                           value="{{ column }}"
+                           id="outlier_{{ loop.index }}">
+
+                    <label class="form-check-label"
+                           for="outlier_{{ loop.index }}">
+                        {{ column }}
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">
+        Preview Cleaning Results
+    </button>
+
+</form>
+
+{% endblock %}

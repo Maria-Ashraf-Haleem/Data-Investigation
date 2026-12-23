@@ -6,7 +6,7 @@ from config import Config
 from app.routes.main import main_bp
 from app.routes.health import health_bp
 from app.routes.upload import upload_bp
-
+from app.routes.cleaning import cleaning_bp
 
 def create_app(config_class=Config):
     app = Flask(
@@ -23,6 +23,7 @@ def create_app(config_class=Config):
     app.register_blueprint(main_bp)
     app.register_blueprint(health_bp)
     app.register_blueprint(upload_bp)
+    app.register_blueprint(cleaning_bp)
 
     @app.errorhandler(404)
     def not_found(error):
