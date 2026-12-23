@@ -1,10 +1,10 @@
 from app import create_app
+from config import Config
 
 
-class TestConfig:
+class TestConfig(Config):
     TESTING = True
     SECRET_KEY = "test-key"
-    MAX_CONTENT_LENGTH = 50 * 1024 * 1024
 
 
 def test_app_creation():
@@ -15,8 +15,7 @@ def test_app_creation():
 
 
 def test_home_page():
-    app = create_app(TestConfig)
-    client = app.test_client()
+    client = create_app(TestConfig).test_client()
 
     response = client.get("/")
 
@@ -24,8 +23,7 @@ def test_home_page():
 
 
 def test_health_endpoint():
-    app = create_app(TestConfig)
-    client = app.test_client()
+    client = create_app(TestConfig).test_client()
 
     response = client.get("/health")
 
@@ -34,8 +32,7 @@ def test_health_endpoint():
 
 
 def test_not_found():
-    app = create_app(TestConfig)
-    client = app.test_client()
+    client = create_app(TestConfig).test_client()
 
     response = client.get("/unknown")
 

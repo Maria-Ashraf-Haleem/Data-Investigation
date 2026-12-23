@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Select Worksheet{% endblock %}
+
+{% block content %}
+
+<div class="card border-0 shadow-sm p-4 mx-auto" style="max-width: 650px;">
+
+    <h3 class="fw-bold">Select Excel Worksheet</h3>
+
+    <p class="text-secondary">
+        File: {{ filename }}
+    </p>
+
+    <form action="{{ url_for('upload.select_sheet') }}" method="POST">
+
+        <label class="form-label">Available Worksheets</label>
+
+        <select name="sheet_name" class="form-select mb-4" required>
+            {% for sheet in sheets %}
+                <option value="{{ sheet }}">{{ sheet }}</option>
+            {% endfor %}
+        </select>
+
+        <button class="btn btn-primary w-100">
+            Load Worksheet
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

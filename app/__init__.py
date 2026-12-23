@@ -1,8 +1,11 @@
+import os
+
 from flask import Flask, jsonify
 
 from config import Config
 from app.routes.main import main_bp
 from app.routes.health import health_bp
+from app.routes.upload import upload_bp
 
 
 def create_app(config_class=Config):
@@ -14,8 +17,12 @@ def create_app(config_class=Config):
 
     app.config.from_object(config_class)
 
+    os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
+    os.makedirs(app.config["PROCESSED_FOLDER"], exist_ok=True)
+
     app.register_blueprint(main_bp)
     app.register_blueprint(health_bp)
+    app.register_blueprint(upload_bp)
 
     @app.errorhandler(404)
     def not_found(error):

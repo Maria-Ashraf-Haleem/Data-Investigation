@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Dataset Profile{% endblock %}
+
+{% block content %}
+
+<h2 class="fw-bold mb-1">Dataset Overview</h2>
+<p class="text-secondary mb-4">{{ dataset_name }}</p>
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Rows</small>
+            <h3>{{ report.rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Columns</small>
+            <h3>{{ report.columns }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Missing Values</small>
+            <h3>{{ report.missing_total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Duplicate Rows</small>
+            <h3>{{ report.duplicates }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">Dataset Preview</h5>
+    <div class="table-responsive">
+        {{ report.preview | safe }}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">Column Information</h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Data Type</th>
+                    <th>Non-Null</th>
+                    <th>Missing</th>
+                    <th>Missing %</th>
+                    <th>Unique</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for column in report.column_details %}
+                <tr>
+                    <td>{{ column.name }}</td>
+                    <td>{{ column.type }}</td>
+                    <td>{{ column.non_null }}</td>
+                    <td>{{ column.missing }}</td>
+                    <td>{{ column.missing_percentage }}%</td>
+                    <td>{{ column.unique }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">Numerical Statistics</h5>
+
+    {% if report.numeric_summary %}
+        <div class="table-responsive">
+            {{ report.numeric_summary | safe }}
+        </div>
+    {% else %}
+        <p class="text-secondary">No numerical columns were detected.</p>
+    {% endif %}
+</div>
+
+<div class="text-secondary">
+    Dataset Memory Usage: {{ report.memory_mb }} MB
+</div>
+
+<a href="/" class="btn btn-outline-primary mt-4">
+    Upload Another Dataset
+</a>
+
+{% endblock %}
