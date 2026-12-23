@@ -1,0 +1,159 @@
+
+{% extends "base.html" %}
+
+{% block title %}Exploratory Data Analysis{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Exploratory Data Analysis</h2>
+    <p class="text-secondary">
+        Explore statistical summaries, distributions and relationships.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+
+    {% for label, value in [
+        ("Rows", summary.rows),
+        ("Columns", summary.columns),
+        ("Numeric Columns", summary.numeric_count),
+        ("Categorical Columns", summary.categorical_count)
+    ] %}
+
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">{{ label }}</small>
+            <h3>{{ value }}</h3>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Descriptive Statistics</h5>
+
+    {% if statistics is not none %}
+        <div class="table-responsive">
+            {{ statistics.to_html(classes="data-table", border=0) | safe }}
+        </div>
+    {% else %}
+        <p class="text-secondary">No numerical columns are available.</p>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Frequency Distributions</h5>
+
+    <form method="GET" action="{{ url_for('analysis.analysis_page') }}">
+        <label class="form-label">Select Columns</label>
+
+        <select name="frequency_columns" class="form-select mb-3" multiple>
+            {% for column in categorical_columns %}
+                <option value="{{ column }}"
+                    {% if column in frequency_columns %}selected{% endif %}>
+                    {{ column }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <button class="btn btn-primary">Analyze Frequencies</button>
+    </form>
+
+    {% for column, table in frequencies.items() %}
+        <h6 class="fw-bold mt-4">{{ column }}</h6>
+
+        <div class="table-responsive">
+            {{ table.to_html(classes="data-table", index=False, border=0) | safe }}
+        </div>
+    {% endfor %}
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">GroupBy & Aggregation</h5>
+
+    <form method="POST" action="{{ url_for('analysis.group_analysis') }}">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Group By Column</label>
+
+                <select name="group_column" class="form-select" required>
+                    {% for column in categorical_columns %}
+                        <option value="{{ column }}"
+                            {% if selected_group == column %}selected{% endif %}>
+                            {{ column }}
+                        </option>
+                    {% endfor %}
+
+                    {% for column in numeric_columns %}
+                        <option value="{{ column }}"
+                            {% if selected_group == column %}selected{% endif %}>
+                            {{ column }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Value Column</label>
+
+                <select name="value_column" class="form-select" required>
+                    {% for column in numeric_columns %}
+                        <option value="{{ column }}"
+                            {% if selected_value == column %}selected{% endif %}>
+                            {{ column }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label class="form-label">Aggregation</label>
+
+                <select name="aggregation" class="form-select">
+                    {% for method in ["count", "sum", "mean", "median", "min", "max", "std"] %}
+                        <option value="{{ method }}"
+                            {% if selected_aggregation == method %}selected{% endif %}>
+                            {{ method|capitalize }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <button class="btn btn-primary mt-3">Run Group Analysis</button>
+
+    </form>
+
+    {% if group_result %}
+        <div class="table-responsive mt-4">
+            {{ group_result | safe }}
+        </div>
+    {% endif %}
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Correlation Analysis</h5>
+
+    {% if correlation %}
+        <div class="table-responsive">
+            {{ correlation | safe }}
+        </div>
+    {% else %}
+        <p class="text-secondary">
+            At least two numeric columns are required for correlation analysis.
+        </p>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('visualization.visualization_page') }}"
+   class="btn btn-primary">
+    Open Interactive Visualization
+</a>
+
+{% endblock %}

@@ -1,0 +1,108 @@
+
+{% extends "base.html" %}
+
+{% block title %}Interactive Visualization{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Interactive Visualization</h2>
+    <p class="text-secondary">
+        Select a chart type and dataset columns to create interactive charts.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+
+    <form method="POST" action="{{ url_for('visualization.visualization_page') }}">
+
+        <div class="row g-3">
+
+            <div class="col-md-4">
+                <label class="form-label">Chart Type</label>
+
+                <select name="chart_type" id="chart_type" class="form-select">
+                    {% for chart in [
+                        ("histogram", "Histogram"),
+                        ("bar", "Bar Chart"),
+                        ("pie", "Pie Chart"),
+                        ("box", "Box Plot"),
+                        ("scatter", "Scatter Plot"),
+                        ("line", "Line Chart"),
+                        ("heatmap", "Correlation Heatmap")
+                    ] %}
+                        <option value="{{ chart[0] }}"
+                            {% if selected_chart == chart[0] %}selected{% endif %}>
+                            {{ chart[1] }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4" id="x_group">
+                <label class="form-label">X Axis / Main Column</label>
+
+                <select name="x_column" class="form-select">
+                    <option value="">Select Column</option>
+
+                    {% for column in columns %}
+                        <option value="{{ column }}"
+                            {% if selected_x == column %}selected{% endif %}>
+                            {{ column }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-4" id="y_group">
+                <label class="form-label">Y Axis / Grouping Column</label>
+
+                <select name="y_column" class="form-select">
+                    <option value="">None</option>
+
+                    {% for column in columns %}
+                        <option value="{{ column }}"
+                            {% if selected_y == column %}selected{% endif %}>
+                            {{ column }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+        </div>
+
+        <button class="btn btn-primary mt-4">
+            Generate Visualization
+        </button>
+
+    </form>
+
+</div>
+
+{% if chart_html %}
+    <div class="card border-0 shadow-sm p-3">
+        <div class="chart-container">
+            {{ chart_html | safe }}
+        </div>
+    </div>
+{% endif %}
+
+<script>
+    const chartType = document.getElementById("chart_type");
+    const xGroup = document.getElementById("x_group");
+    const yGroup = document.getElementById("y_group");
+
+    function updateChartFields() {
+        const type = chartType.value;
+
+        xGroup.style.display = type === "heatmap" ? "none" : "block";
+        yGroup.style.display = ["scatter", "line", "box"].includes(type)
+            ? "block"
+            : "none";
+    }
+
+    chartType.addEventListener("change", updateChartFields);
+    updateChartFields();
+</script>
+
+{% endblock %}

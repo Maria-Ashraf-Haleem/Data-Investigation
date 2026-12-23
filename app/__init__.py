@@ -1,3 +1,4 @@
+
 import os
 
 from flask import Flask, jsonify
@@ -7,6 +8,9 @@ from app.routes.main import main_bp
 from app.routes.health import health_bp
 from app.routes.upload import upload_bp
 from app.routes.cleaning import cleaning_bp
+from app.routes.analysis import analysis_bp
+from app.routes.visualization import visualization_bp
+
 
 def create_app(config_class=Config):
     app = Flask(
@@ -24,6 +28,8 @@ def create_app(config_class=Config):
     app.register_blueprint(health_bp)
     app.register_blueprint(upload_bp)
     app.register_blueprint(cleaning_bp)
+    app.register_blueprint(analysis_bp)
+    app.register_blueprint(visualization_bp)
 
     @app.errorhandler(404)
     def not_found(error):
