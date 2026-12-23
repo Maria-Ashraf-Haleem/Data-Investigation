@@ -1,4 +1,4 @@
-
+# Python
 venv/
 __pycache__/
 *.py[cod]
@@ -7,19 +7,18 @@ __pycache__/
 .env
 .DS_Store
 
-data/raw/*
-!data/raw/.gitkeep
+# Uploaded and generated data
+data/uploads/*
+!data/uploads/.gitkeep
 
 data/processed/*
 !data/processed/.gitkeep
 
-data/sample/*
-!data/sample/.gitkeep
+data/exports/*
+!data/exports/.gitkeep
 
+# Reports
 reports/*
 !reports/.gitkeep
-
-exports/*
-!exports/.gitkeep
 
 *.log
