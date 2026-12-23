@@ -1,0 +1,156 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Preprocessing{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Data Preprocessing</h2>
+    <p class="text-secondary">
+        Prepare your dataset using encoding and feature scaling techniques.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Rows</small>
+            <h3>{{ rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Columns</small>
+            <h3>{{ columns }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Columns with Missing Values</small>
+            <h3>{{ missing_columns|length }}</h3>
+        </div>
+    </div>
+</div>
+
+<form action="{{ url_for('preprocessing.preprocessing_preview') }}"
+      method="POST">
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">1. Missing Values Treatment</h5>
+
+        <label class="form-label">Treatment Method</label>
+
+        <select name="missing_strategy" class="form-select mb-3">
+            <option value="keep">Keep Missing Values</option>
+            <option value="drop_rows">Remove Rows</option>
+            <option value="mean">Mean Imputation</option>
+            <option value="median">Median Imputation</option>
+            <option value="mode">Mode Imputation</option>
+            <option value="constant">Constant Value</option>
+        </select>
+
+        <label class="form-label">Select Columns</label>
+
+        <div class="row">
+            {% for column in missing_columns %}
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="missing_columns"
+                           value="{{ column }}"
+                           id="missing_{{ loop.index }}">
+
+                    <label class="form-check-label"
+                           for="missing_{{ loop.index }}">
+                        {{ column }}
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <label class="form-label mt-3">Custom Fill Value</label>
+
+        <input type="text"
+               name="fill_value"
+               class="form-control"
+               value="Unknown">
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">2. Categorical Encoding</h5>
+
+        <label class="form-label">Encoding Method</label>
+
+        <select name="encoding_method" class="form-select mb-3">
+            <option value="none">No Encoding</option>
+            <option value="label">Label Encoding</option>
+            <option value="onehot">One-Hot Encoding</option>
+        </select>
+
+        <label class="form-label">Select Categorical Columns</label>
+
+        <div class="row">
+            {% for column in categorical_columns %}
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="encoding_columns"
+                           value="{{ column }}"
+                           id="encoding_{{ loop.index }}">
+
+                    <label class="form-check-label"
+                           for="encoding_{{ loop.index }}">
+                        {{ column }}
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3">3. Feature Scaling</h5>
+
+        <label class="form-label">Scaling Method</label>
+
+        <select name="scaling_method" class="form-select mb-3">
+            <option value="none">No Scaling</option>
+            <option value="standard">StandardScaler</option>
+            <option value="minmax">MinMaxScaler</option>
+        </select>
+
+        <label class="form-label">Select Numeric Columns</label>
+
+        <div class="row">
+            {% for column in numeric_columns %}
+            <div class="col-md-4 mb-2">
+                <div class="form-check">
+                    <input class="form-check-input"
+                           type="checkbox"
+                           name="scaling_columns"
+                           value="{{ column }}"
+                           id="scaling_{{ loop.index }}">
+
+                    <label class="form-check-label"
+                           for="scaling_{{ loop.index }}">
+                        {{ column }}
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">
+        Preview Preprocessing Results
+    </button>
+
+</form>
+
+{% endblock %}

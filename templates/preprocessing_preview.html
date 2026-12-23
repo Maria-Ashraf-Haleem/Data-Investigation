@@ -1,0 +1,105 @@
+
+{% extends "base.html" %}
+
+{% block title %}Preprocessing Preview{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Preprocessing Results</h2>
+    <p class="text-secondary">
+        Review the transformed dataset before applying the changes.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+
+    {% for label, value in [
+        ("Original Rows", summary.original_rows),
+        ("Final Rows", summary.final_rows),
+        ("Original Columns", summary.original_columns),
+        ("Final Columns", summary.final_columns),
+        ("Missing Before", summary.missing_before),
+        ("Missing After", summary.missing_after)
+    ] %}
+
+    <div class="col-md-4 col-lg-2">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">{{ label }}</small>
+            <h4>{{ value }}</h4>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Applied Transformations</h5>
+
+    <p>
+        <strong>Missing Values:</strong>
+        {{ summary.missing_strategy }}
+    </p>
+
+    <p>
+        <strong>Encoding:</strong>
+        {{ summary.encoding_method }}
+    </p>
+
+    <p>
+        <strong>Encoding Columns:</strong>
+        {{ summary.encoding_columns|join(", ") if summary.encoding_columns else "None" }}
+    </p>
+
+    <p>
+        <strong>Scaling:</strong>
+        {{ summary.scaling_details.method if summary.scaling_details else "None" }}
+    </p>
+
+    {% if summary.scaling_details %}
+        <p>
+            <strong>Scaling Columns:</strong>
+            {{ summary.scaling_details.columns|join(", ") }}
+        </p>
+    {% endif %}
+</div>
+
+{% if summary.encoding_details %}
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Label Encoding Mapping</h5>
+
+    {% for column, mapping in summary.encoding_details.items() %}
+        <h6>{{ column }}</h6>
+        <ul>
+            {% for label, value in mapping.items() %}
+                <li>{{ label }} = {{ value }}</li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Processed Dataset Preview</h5>
+
+    <div class="table-responsive">
+        {{ preview | safe }}
+    </div>
+</div>
+
+<div class="d-flex gap-2">
+    <form action="{{ url_for('preprocessing.apply_preprocessing') }}"
+          method="POST">
+        <button type="submit" class="btn btn-success">
+            Apply Preprocessing
+        </button>
+    </form>
+
+    <a href="{{ url_for('preprocessing.preprocessing_page') }}"
+       class="btn btn-outline-secondary">
+        Back
+    </a>
+</div>
+
+{% endblock %}

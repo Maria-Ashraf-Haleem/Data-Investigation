@@ -10,6 +10,7 @@ from app.routes.upload import upload_bp
 from app.routes.cleaning import cleaning_bp
 from app.routes.analysis import analysis_bp
 from app.routes.visualization import visualization_bp
+from app.routes.preprocessing import preprocessing_bp
 
 
 def create_app(config_class=Config):
@@ -30,6 +31,7 @@ def create_app(config_class=Config):
     app.register_blueprint(cleaning_bp)
     app.register_blueprint(analysis_bp)
     app.register_blueprint(visualization_bp)
+    app.register_blueprint(preprocessing_bp)
 
     @app.errorhandler(404)
     def not_found(error):
