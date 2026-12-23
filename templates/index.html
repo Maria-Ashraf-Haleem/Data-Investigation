@@ -1,47 +1,115 @@
+
 {% extends "base.html" %}
 
 {% block title %}Upload Dataset | Data Investigation{% endblock %}
+{% block page_name %}Upload Dataset{% endblock %}
 
 {% block content %}
 
-<div class="row justify-content-center">
-    <div class="col-lg-8">
+<div class="upload-card card border-0">
 
-        <div class="card border-0 shadow-sm p-4">
-            <div class="text-center mb-4">
-                <h1 class="fw-bold">Data Investigation</h1>
-                <p class="text-secondary">
-                    Upload your dataset and automatically explore its structure and quality.
-                </p>
+    <div class="text-center mb-4">
+
+        <div class="upload-icon">
+            <i class="bi bi-bar-chart-line"></i>
+        </div>
+
+        <span class="eyebrow">YOUR DATA WORKSPACE</span>
+
+        <h1 class="fw-bold mb-3" style="color: var(--navy); font-size: 30px;">
+            Turn Your Data Into Insights.
+        </h1>
+
+        <p class="text-secondary mx-auto" style="max-width: 500px; line-height: 1.8;">
+            Upload your dataset and let Data Investigation help you
+            explore, clean, analyze and visualize your data in one place.
+        </p>
+
+    </div>
+
+    <form action="{{ url_for('upload.upload_file') }}"
+          method="POST"
+          enctype="multipart/form-data">
+
+        <div class="upload-zone mb-4">
+
+            <div class="mb-3">
+                <i class="bi bi-cloud-arrow-up"
+                   style="font-size: 38px; color: var(--sage);"></i>
             </div>
 
-            <form action="{{ url_for('upload.upload_file') }}"
-                  method="POST"
-                  enctype="multipart/form-data">
+            <h5 class="fw-bold mb-2" style="color: var(--navy);">
+                Upload Your Dataset
+            </h5>
 
-                <div class="mb-4">
-                    <label class="form-label fw-semibold">
-                        Select Dataset
-                    </label>
+            <p class="text-secondary mb-4" style="font-size: 12px;">
+                Select a CSV or Excel file from your computer.
+            </p>
 
-                    <input type="file"
-                           name="file"
-                           class="form-control"
-                           accept=".csv,.xlsx"
-                           required>
-                    <div class="form-text">
-                        Supported formats: CSV and Excel (.xlsx). Maximum size: 50 MB.
-                    </div>
-                </div>
+            <input type="file"
+                   name="file"
+                   class="form-control"
+                   accept=".csv,.xlsx"
+                   required>
 
-                <button type="submit" class="btn btn-primary w-100">
-                    Upload and Analyze
-                </button>
+            <div class="form-text mt-3">
+                <i class="bi bi-info-circle me-1"></i>
+                CSV and XLSX supported · Maximum file size: 50 MB
+            </div>
 
-            </form>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-3">
+            <i class="bi bi-upload me-2"></i>
+            Upload and Analyze
+        </button>
+
+    </form>
+
+    <div class="row g-3 mt-4">
+
+        <div class="col-6 col-md-3">
+            <div class="text-center">
+                <i class="bi bi-table fs-4" style="color: var(--sage);"></i>
+                <p class="fw-bold mt-2 mb-1 small">Explore</p>
+                <small class="text-secondary" style="font-size: 10px;">
+                    Dataset Insights
+                </small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="text-center">
+                <i class="bi bi-brush fs-4" style="color: var(--sage);"></i>
+                <p class="fw-bold mt-2 mb-1 small">Clean</p>
+                <small class="text-secondary" style="font-size: 10px;">
+                    Data Preparation
+                </small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="text-center">
+                <i class="bi bi-graph-up-arrow fs-4" style="color: var(--sage);"></i>
+                <p class="fw-bold mt-2 mb-1 small">Analyze</p>
+                <small class="text-secondary" style="font-size: 10px;">
+                    Statistical Analysis
+                </small>
+            </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+            <div class="text-center">
+                <i class="bi bi-pie-chart fs-4" style="color: var(--sage);"></i>
+                <p class="fw-bold mt-2 mb-1 small">Visualize</p>
+                <small class="text-secondary" style="font-size: 10px;">
+                    Interactive Charts
+                </small>
+            </div>
         </div>
 
     </div>
+
 </div>
 
 {% endblock %}
