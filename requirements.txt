@@ -1,0 +1,14 @@
+
+Flask
+pandas
+numpy
+openpyxl
+xlsxwriter
+matplotlib
+seaborn
+plotly
+scikit-learn
+jupyter
+ipykernel
+reportlab
+pytest
