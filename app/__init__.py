@@ -12,6 +12,7 @@ from app.routes.analysis import analysis_bp
 from app.routes.visualization import visualization_bp
 from app.routes.preprocessing import preprocessing_bp
 from app.routes.export import export_bp
+from app.routes.bonus import bonus_bp
 
 
 def create_app(config_class=Config):
@@ -35,6 +36,7 @@ def create_app(config_class=Config):
     app.register_blueprint(visualization_bp)
     app.register_blueprint(preprocessing_bp)
     app.register_blueprint(export_bp)
+    app.register_blueprint(bonus_bp)
 
     @app.errorhandler(404)
     def not_found(error):

@@ -1,0 +1,96 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Quality Report{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Automatic Data Quality Report</h2>
+    <p class="text-secondary">{{ dataset_name }}</p>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4 text-center">
+    <h6 class="text-secondary">Data Quality Score</h6>
+
+    <h1 class="display-3 fw-bold
+        {% if report.quality_score >= 80 %}text-success
+        {% elif report.quality_score >= 60 %}text-warning
+        {% else %}text-danger{% endif %}">
+        {{ report.quality_score }}%
+    </h1>
+
+    <p class="text-secondary mb-0">
+        Heuristic score based on missing values and duplicate rows.
+    </p>
+</div>
+
+<div class="row g-3 mb-4">
+
+    {% for label, value in [
+        ("Rows", report.rows),
+        ("Columns", report.columns),
+        ("Missing Values", report.missing_total),
+        ("Duplicate Rows", report.duplicate_rows),
+        ("Completeness", report.completeness|string ~ "%")
+    ] %}
+
+    <div class="col-md-4 col-lg">
+        <div class="card border-0 shadow-sm p-3 h-100">
+            <small class="text-secondary">{{ label }}</small>
+            <h4 class="mt-2">{{ value }}</h4>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Column Quality Details</h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Type</th>
+                    <th>Missing</th>
+                    <th>Missing %</th>
+                    <th>Unique</th>
+                    <th>Constant</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for column in report.column_report %}
+                <tr>
+                    <td>{{ column.name }}</td>
+                    <td>{{ column.type }}</td>
+                    <td>{{ column.missing }}</td>
+                    <td>{{ column.missing_percentage }}%</td>
+                    <td>{{ column.unique }}</td>
+                    <td>{{ "Yes" if column.constant else "No" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4">
+    <h5 class="fw-bold mb-3">Recommendations</h5>
+
+    {% for recommendation in report.recommendations %}
+        <div class="alert alert-info mb-2">
+            {{ recommendation }}
+        </div>
+    {% endfor %}
+</div>
+
+<a href="{{ url_for('export.export_pdf') }}"
+   class="btn btn-primary mt-4">
+    Download PDF Report
+</a>
+
+{% endblock %}

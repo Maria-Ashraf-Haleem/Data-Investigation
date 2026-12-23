@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Advanced Data Filtering{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Advanced Data Filtering</h2>
+    <p class="text-secondary">
+        Filter your dataset using multiple conditions.
+    </p>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+
+    <form method="POST" action="{{ url_for('bonus.apply_filters') }}">
+
+        <div id="filter-container">
+
+            <div class="row g-2 mb-3 filter-row">
+
+                <div class="col-md-3">
+                    <label class="form-label">Column</label>
+
+                    <select name="filter_columns" class="form-select" required>
+                        {% for column in columns %}
+                            <option value="{{ column }}">{{ column }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Condition</label>
+
+                    <select name="operators" class="form-select">
+                        <option value="equals">Equals</option>
+                        <option value="contains">Contains</option>
+                        <option value="greater">Greater Than</option>
+                        <option value="less">Less Than</option>
+                        <option value="between">Between</option>
+                        <option value="before">Before Date</option>
+                        <option value="after">After Date</option>
+                        <option value="is_missing">Is Missing</option>
+                        <option value="not_missing">Is Not Missing</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Value</label>
+
+                    <input type="text"
+                           name="values"
+                           class="form-control"
+                           placeholder="Enter value">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Second Value</label>
+
+                    <input type="text"
+                           name="second_values"
+                           class="form-control"
+                           placeholder="For Between">
+                </div>
+
+            </div>
+
+        </div>
+
+        <button type="button"
+                id="add-filter"
+                class="btn btn-outline-secondary mb-3">
+            Add Another Condition
+        </button>
+
+        <button type="submit" class="btn btn-primary w-100">
+            Apply Filters
+        </button>
+
+    </form>
+
+</div>
+
+{% if result is not none %}
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Original Rows</small>
+            <h3>{{ original_rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Filtered Rows</small>
+            <h3>{{ filtered_rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Applied Conditions</small>
+            <h3>{{ filters_count }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Filtered Dataset Preview</h5>
+
+    <div class="table-responsive">
+        {{ result | safe }}
+    </div>
+
+    <div class="d-flex gap-2 mt-4 flex-wrap">
+
+        <a href="{{ url_for('bonus.export_filtered') }}"
+           class="btn btn-success">
+            Download Filtered CSV
+        </a>
+
+        <form method="POST"
+              action="{{ url_for('bonus.reset_filters') }}">
+
+            <button class="btn btn-outline-secondary">
+                Reset Filters
+            </button>
+
+        </form>
+
+    </div>
+</div>
+
+{% endif %}
+
+<script>
+    const container = document.getElementById("filter-container");
+    const addButton = document.getElementById("add-filter");
+
+    addButton.addEventListener("click", function () {
+        const original = container.querySelector(".filter-row");
+        const clone = original.cloneNode(true);
+
+        clone.querySelectorAll("input").forEach(input => {
+            input.value = "";
+        });
+
+        clone.querySelectorAll("select").forEach(select => {
+            select.selectedIndex = 0;
+        });
+
+        container.appendChild(clone);
+    });
+</script>
+
+{% endblock %}

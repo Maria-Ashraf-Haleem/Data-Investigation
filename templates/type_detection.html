@@ -1,0 +1,98 @@
+
+{% extends "base.html" %}
+
+{% block title %}Automatic Type Detection{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Automatic Data Type Detection</h2>
+    <p class="text-secondary">
+        Review detected types and select the conversions you want to apply.
+    </p>
+</div>
+
+<form method="POST"
+      action="{{ url_for('bonus.type_detection') }}">
+
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Apply</th>
+                        <th>Column</th>
+                        <th>Current Type</th>
+                        <th>Suggested Type</th>
+                        <th>Confidence</th>
+                        <th>Reason</th>
+                        <th>Target Type</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in results %}
+                    <tr>
+                        <td>
+                            <input type="checkbox"
+                                   name="apply_columns"
+                                   value="{{ item.column }}">
+                        </td>
+
+                        <td>{{ item.column }}</td>
+                        <td>{{ item.current_type }}</td>
+                        <td>{{ item.suggested_type }}</td>
+                        <td>{{ item.confidence }}%</td>
+                        <td>{{ item.reason }}</td>
+
+                        <td>
+                            <select name="type_{{ item.column }}"
+                                    class="form-select">
+
+                                {% for target in [
+                                    "Numeric", "Boolean",
+                                    "Datetime", "Text"
+                                ] %}
+                                    <option value="{{ target }}"
+                                        {% if target == item.suggested_type %}
+                                            selected
+                                        {% endif %}>
+                                        {{ target }}
+                                    </option>
+                                {% endfor %}
+
+                            </select>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <button class="btn btn-primary">
+            Preview Selected Conversions
+        </button>
+    </div>
+
+</form>
+
+{% if preview_ready %}
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Converted Dataset Preview</h5>
+
+    <div class="table-responsive">
+        {{ preview | safe }}
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('bonus.apply_type_detection') }}">
+
+        <button class="btn btn-success mt-4">
+            Apply Conversions
+        </button>
+
+    </form>
+</div>
+{% endif %}
+
+{% endblock %}
