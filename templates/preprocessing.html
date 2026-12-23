@@ -1,36 +1,69 @@
 
 {% extends "base.html" %}
 
-{% block title %}Data Preprocessing{% endblock %}
+{% block title %}Data Preprocessing | Data Investigation{% endblock %}
+{% block page_name %}Data Preprocessing{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Data Preprocessing</h2>
-    <p class="text-secondary">
-        Prepare your dataset using encoding and feature scaling techniques.
-    </p>
+<div class="page-heading">
+    <span class="eyebrow">FEATURE ENGINEERING</span>
+    <h1>Data Preprocessing</h1>
+    <p>Transform your dataset into a structured format ready for machine learning and advanced analysis.</p>
 </div>
 
 <div class="row g-3 mb-4">
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Rows</small>
-            <h3>{{ rows }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Total Rows</span>
+            <strong class="metric-value">{{ rows }}</strong>
+            <small class="text-secondary">Current observations</small>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Columns</small>
-            <h3>{{ columns }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Total Columns</span>
+            <strong class="metric-value">{{ columns }}</strong>
+            <small class="text-secondary">Available features</small>
         </div>
     </div>
 
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Columns with Missing Values</small>
-            <h3>{{ missing_columns|length }}</h3>
+        <div class="card metric-card">
+            <span class="metric-label">Columns with Missing Values</span>
+            <strong class="metric-value">{{ missing_columns|length }}</strong>
+            <small class="text-secondary">Require attention</small>
+        </div>
+    </div>
+</div>
+
+<div class="preprocessing-guide mb-4">
+    <div class="preprocessing-step">
+        <span>01</span>
+        <div>
+            <strong>Missing Values</strong>
+            <small>Handle incomplete records</small>
+        </div>
+    </div>
+
+    <i class="bi bi-arrow-right"></i>
+
+    <div class="preprocessing-step">
+        <span>02</span>
+        <div>
+            <strong>Encoding</strong>
+            <small>Transform categorical features</small>
+        </div>
+    </div>
+
+    <i class="bi bi-arrow-right"></i>
+
+    <div class="preprocessing-step">
+        <span>03</span>
+        <div>
+            <strong>Scaling</strong>
+            <small>Normalize numerical features</small>
         </div>
     </div>
 </div>
@@ -38,12 +71,22 @@
 <form action="{{ url_for('preprocessing.preprocessing_preview') }}"
       method="POST">
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">1. Missing Values Treatment</h5>
+    <div class="card p-4 mb-4">
 
-        <label class="form-label">Treatment Method</label>
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 01</span>
+                <h5>Missing Values Treatment</h5>
+                <p>Choose an appropriate strategy for incomplete values.</p>
+            </div>
+            <div class="section-icon">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+        </div>
 
-        <select name="missing_strategy" class="form-select mb-3">
+        <label class="form-label">Imputation Strategy</label>
+
+        <select name="missing_strategy" class="form-select mb-4">
             <option value="keep">Keep Missing Values</option>
             <option value="drop_rows">Remove Rows</option>
             <option value="mean">Mean Imputation</option>
@@ -54,39 +97,55 @@
 
         <label class="form-label">Select Columns</label>
 
-        <div class="row">
+        {% if missing_columns %}
+        <div class="column-selection-grid">
             {% for column in missing_columns %}
-            <div class="col-md-4 mb-2">
-                <div class="form-check">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="missing_columns"
-                           value="{{ column }}"
-                           id="missing_{{ loop.index }}">
-
-                    <label class="form-check-label"
-                           for="missing_{{ loop.index }}">
-                        {{ column }}
-                    </label>
-                </div>
-            </div>
+            <label class="column-option">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="missing_columns"
+                       value="{{ column }}"
+                       id="missing_{{ loop.index }}">
+                <span>{{ column }}</span>
+            </label>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-state compact">
+            <i class="bi bi-check-circle"></i>
+            <span>No columns with missing values were detected.</span>
+        </div>
+        {% endif %}
 
-        <label class="form-label mt-3">Custom Fill Value</label>
+        <label class="form-label mt-4">Custom Fill Value</label>
 
         <input type="text"
                name="fill_value"
                class="form-control"
                value="Unknown">
+
+        <div class="form-hint mt-2">
+            Used only when Constant Value is selected.
+        </div>
+
     </div>
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">2. Categorical Encoding</h5>
+    <div class="card p-4 mb-4">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 02</span>
+                <h5>Categorical Encoding</h5>
+                <p>Convert categorical values into numerical representations.</p>
+            </div>
+            <div class="section-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+        </div>
 
         <label class="form-label">Encoding Method</label>
 
-        <select name="encoding_method" class="form-select mb-3">
+        <select name="encoding_method" class="form-select mb-4">
             <option value="none">No Encoding</option>
             <option value="label">Label Encoding</option>
             <option value="onehot">One-Hot Encoding</option>
@@ -94,32 +153,44 @@
 
         <label class="form-label">Select Categorical Columns</label>
 
-        <div class="row">
+        {% if categorical_columns %}
+        <div class="column-selection-grid">
             {% for column in categorical_columns %}
-            <div class="col-md-4 mb-2">
-                <div class="form-check">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="encoding_columns"
-                           value="{{ column }}"
-                           id="encoding_{{ loop.index }}">
-
-                    <label class="form-check-label"
-                           for="encoding_{{ loop.index }}">
-                        {{ column }}
-                    </label>
-                </div>
-            </div>
+            <label class="column-option">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="encoding_columns"
+                       value="{{ column }}"
+                       id="encoding_{{ loop.index }}">
+                <span>{{ column }}</span>
+            </label>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-state compact">
+            <i class="bi bi-info-circle"></i>
+            <span>No categorical columns are available.</span>
+        </div>
+        {% endif %}
+
     </div>
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
-        <h5 class="fw-bold mb-3">3. Feature Scaling</h5>
+    <div class="card p-4 mb-4">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">STEP 03</span>
+                <h5>Feature Scaling</h5>
+                <p>Adjust numerical features to a consistent scale.</p>
+            </div>
+            <div class="section-icon">
+                <i class="bi bi-arrows-expand"></i>
+            </div>
+        </div>
 
         <label class="form-label">Scaling Method</label>
 
-        <select name="scaling_method" class="form-select mb-3">
+        <select name="scaling_method" class="form-select mb-4">
             <option value="none">No Scaling</option>
             <option value="standard">StandardScaler</option>
             <option value="minmax">MinMaxScaler</option>
@@ -127,29 +198,39 @@
 
         <label class="form-label">Select Numeric Columns</label>
 
-        <div class="row">
+        {% if numeric_columns %}
+        <div class="column-selection-grid">
             {% for column in numeric_columns %}
-            <div class="col-md-4 mb-2">
-                <div class="form-check">
-                    <input class="form-check-input"
-                           type="checkbox"
-                           name="scaling_columns"
-                           value="{{ column }}"
-                           id="scaling_{{ loop.index }}">
-
-                    <label class="form-check-label"
-                           for="scaling_{{ loop.index }}">
-                        {{ column }}
-                    </label>
-                </div>
-            </div>
+            <label class="column-option">
+                <input class="form-check-input"
+                       type="checkbox"
+                       name="scaling_columns"
+                       value="{{ column }}"
+                       id="scaling_{{ loop.index }}">
+                <span>{{ column }}</span>
+            </label>
             {% endfor %}
         </div>
+        {% else %}
+        <div class="empty-state compact">
+            <i class="bi bi-info-circle"></i>
+            <span>No numeric columns are available.</span>
+        </div>
+        {% endif %}
+
     </div>
 
-    <button type="submit" class="btn btn-primary w-100">
-        Preview Preprocessing Results
-    </button>
+    <div class="action-footer">
+        <div>
+            <strong>Ready to transform your data?</strong>
+            <small>Review all selected operations before applying changes.</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-eye me-2"></i>
+            Preview Transformations
+        </button>
+    </div>
 
 </form>
 

@@ -1,91 +1,193 @@
 
 {% extends "base.html" %}
 
-{% block title %}Export & Download{% endblock %}
+{% block title %}Export Center | Data Investigation{% endblock %}
+{% block page_name %}Export Center{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Export & Download</h2>
-    <p class="text-secondary">{{ dataset_name }}</p>
+<div class="page-heading">
+    <span class="eyebrow">DATA DELIVERY</span>
+    <h1>Export Center</h1>
+    <p>Download your processed dataset, analysis reports and generated visualizations.</p>
 </div>
 
-<div class="row g-3 mb-4">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm p-4">
-            <small class="text-secondary">Current Rows</small>
-            <h3>{{ rows }}</h3>
+<div class="card p-4 mb-4">
+
+    <div class="d-flex align-items-center gap-3">
+
+        <div class="export-main-icon">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
         </div>
+
+        <div class="flex-grow-1">
+            <span class="eyebrow">CURRENT WORKSPACE</span>
+            <h5 class="mb-1">{{ dataset_name }}</h5>
+            <small class="text-secondary">Your active dataset</small>
+        </div>
+
+        <span class="status-label status-good">
+            <i class="bi bi-check-circle me-1"></i>
+            Ready
+        </span>
+
     </div>
 
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm p-4">
-            <small class="text-secondary">Current Columns</small>
-            <h3>{{ columns }}</h3>
+    <div class="row g-3 mt-3">
+
+        <div class="col-6">
+            <div class="export-stat">
+                <small>Current Rows</small>
+                <strong>{{ "{:,}".format(rows|int) }}</strong>
+            </div>
         </div>
+
+        <div class="col-6">
+            <div class="export-stat">
+                <small>Current Columns</small>
+                <strong>{{ columns }}</strong>
+            </div>
+        </div>
+
     </div>
+
 </div>
 
 <div class="row g-4">
 
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Dataset Export</h5>
+    <div class="col-lg-6">
+
+        <div class="card export-card p-4 h-100">
+
+            <div class="export-icon export-green">
+                <i class="bi bi-database-down"></i>
+            </div>
+
+            <span class="eyebrow mt-3">DATA EXPORT</span>
+            <h5>Dataset Downloads</h5>
 
             <p class="text-secondary">
                 Download your current dataset after applied cleaning and preprocessing.
             </p>
 
-            <div class="d-grid gap-2">
-                <a href="{{ url_for('export.export_csv') }}"
-                   class="btn btn-primary">
-                    Download CSV
-                </a>
+            <div class="export-option">
+                <div>
+                    <i class="bi bi-filetype-csv"></i>
+                    <span>CSV Dataset</span>
+                </div>
 
-                <a href="{{ url_for('export.export_excel') }}"
-                   class="btn btn-outline-primary">
-                    Download Excel
+                <a href="/export/csv" class="btn btn-outline-primary">
+                    Download
+                    <i class="bi bi-download ms-1"></i>
                 </a>
             </div>
+
+            <div class="export-option">
+                <div>
+                    <i class="bi bi-file-earmark-excel"></i>
+                    <span>Excel Workbook</span>
+                </div>
+
+                <a href="/export/excel" class="btn btn-outline-primary">
+                    Download
+                    <i class="bi bi-download ms-1"></i>
+                </a>
+            </div>
+
         </div>
+
     </div>
 
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Analysis Report</h5>
+    <div class="col-lg-6">
+
+        <div class="card export-card p-4 h-100">
+
+            <div class="export-icon export-red">
+                <i class="bi bi-file-earmark-pdf"></i>
+            </div>
+
+            <span class="eyebrow mt-3">REPORT GENERATION</span>
+            <h5>Analysis Report</h5>
 
             <p class="text-secondary">
                 Generate a PDF report containing dataset statistics,
                 column information and data quality metrics.
             </p>
 
-            <a href="{{ url_for('export.export_pdf') }}"
-               class="btn btn-success mt-auto">
+            <div class="report-feature">
+                <i class="bi bi-check-circle"></i>
+                Dataset overview
+            </div>
+
+            <div class="report-feature">
+                <i class="bi bi-check-circle"></i>
+                Column information
+            </div>
+
+            <div class="report-feature">
+                <i class="bi bi-check-circle"></i>
+                Numerical statistics
+            </div>
+
+            <a href="/export/pdf" class="btn btn-primary w-100 mt-auto">
+                <i class="bi bi-file-earmark-pdf me-2"></i>
                 Download PDF Report
             </a>
+
         </div>
+
     </div>
 
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm p-4 h-100">
-            <h5 class="fw-bold">Visualization Export</h5>
+    <div class="col-12">
 
-            <p class="text-secondary">
-                Download the latest generated interactive chart.
-            </p>
+        <div class="card export-card p-4">
+
+            <div class="d-flex align-items-start gap-3">
+
+                <div class="export-icon export-purple">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <div class="flex-grow-1">
+                    <span class="eyebrow">VISUALIZATION EXPORT</span>
+                    <h5>Interactive Chart</h5>
+
+                    <p class="text-secondary">
+                        Download the latest generated interactive visualization.
+                    </p>
+                </div>
+
+            </div>
 
             {% if chart_available %}
-                <a href="{{ url_for('export.export_chart') }}"
-                   class="btn btn-outline-success">
+
+                <div class="export-ready">
+                    <i class="bi bi-check-circle-fill"></i>
+                    A generated chart is available for download.
+                </div>
+
+                <a href="/export/chart" class="btn btn-outline-primary mt-3">
+                    <i class="bi bi-download me-2"></i>
                     Download Interactive Chart
                 </a>
+
             {% else %}
+
+                <div class="export-unavailable">
+                    <i class="bi bi-info-circle"></i>
+                    Generate a chart first to enable visualization export.
+                </div>
+
                 <a href="{{ url_for('visualization.visualization_page') }}"
-                   class="btn btn-outline-primary">
-                    Generate a Chart First
+                   class="btn btn-primary mt-3">
+                    <i class="bi bi-pie-chart me-2"></i>
+                    Create Visualization
                 </a>
+
             {% endif %}
+
         </div>
+
     </div>
 
 </div>

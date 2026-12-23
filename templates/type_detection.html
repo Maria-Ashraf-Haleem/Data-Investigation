@@ -1,22 +1,39 @@
 
 {% extends "base.html" %}
 
-{% block title %}Automatic Type Detection{% endblock %}
+{% block title %}Type Detection | Data Investigation{% endblock %}
+{% block page_name %}Type Detection{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Automatic Data Type Detection</h2>
-    <p class="text-secondary">
-        Review detected types and select the conversions you want to apply.
-    </p>
+<div class="page-heading">
+    <span class="eyebrow">AUTOMATED DATA PROFILING</span>
+    <h1>Automatic Type Detection</h1>
+    <p>Identify potential data types and review suggested conversions before applying them.</p>
 </div>
 
-<form method="POST"
-      action="{{ url_for('bonus.type_detection') }}">
+<div class="alert custom-alert alert-info mb-4">
+    <i class="bi bi-lightbulb-fill"></i>
+    Suggested types are recommendations. Review each column before applying a conversion.
+</div>
 
-    <div class="card border-0 shadow-sm p-4 mb-4">
+<form method="POST" action="{{ url_for('bonus.type_detection') }}">
+
+    <div class="card p-4 mb-4">
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">DETECTION RESULTS</span>
+                <h5>Column Type Analysis</h5>
+                <p>Compare current types with automatically suggested types.</p>
+            </div>
+            <div class="section-icon">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+        </div>
+
         <div class="table-responsive">
+
             <table class="table table-hover">
                 <thead>
                     <tr>
@@ -25,7 +42,6 @@
                         <th>Current Type</th>
                         <th>Suggested Type</th>
                         <th>Confidence</th>
-                        <th>Reason</th>
                         <th>Target Type</th>
                     </tr>
                 </thead>
@@ -33,52 +49,98 @@
                 <tbody>
                     {% for item in results %}
                     <tr>
+
                         <td>
                             <input type="checkbox"
                                    name="apply_columns"
-                                   value="{{ item.column }}">
+                                   value="{{ item.column }}"
+                                   class="form-check-input">
                         </td>
 
-                        <td>{{ item.column }}</td>
-                        <td>{{ item.current_type }}</td>
-                        <td>{{ item.suggested_type }}</td>
-                        <td>{{ item.confidence }}%</td>
-                        <td>{{ item.reason }}</td>
+                        <td class="fw-semibold">{{ item.column }}</td>
+
+                        <td>
+                            <span class="type-label">
+                                {{ item.current_type }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status-label status-good">
+                                {{ item.suggested_type }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong>{{ item.confidence }}%</strong>
+                        </td>
 
                         <td>
                             <select name="type_{{ item.column }}"
-                                    class="form-select">
+                                    class="form-select form-select-sm">
 
                                 {% for target in [
                                     "Numeric", "Boolean",
                                     "Datetime", "Text"
                                 ] %}
-                                    <option value="{{ target }}"
-                                        {% if target == item.suggested_type %}
-                                            selected
-                                        {% endif %}>
-                                        {{ target }}
-                                    </option>
+
+                                <option value="{{ target }}"
+                                    {% if target == item.suggested_type %}
+                                        selected
+                                    {% endif %}>
+                                    {{ target }}
+                                </option>
+
                                 {% endfor %}
 
                             </select>
                         </td>
+
+                    </tr>
+
+                    <tr class="reason-row">
+                        <td colspan="6">
+                            <i class="bi bi-info-circle me-1"></i>
+                            {{ item.reason }}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>
+
             </table>
+
         </div>
 
-        <button class="btn btn-primary">
-            Preview Selected Conversions
-        </button>
+        <div class="action-footer mt-4">
+            <div>
+                <strong>Review selected columns</strong>
+                <small>Only checked columns will be converted.</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-eye me-2"></i>
+                Preview Conversions
+            </button>
+        </div>
+
     </div>
 
 </form>
 
 {% if preview_ready %}
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Converted Dataset Preview</h5>
+
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">CONVERSION PREVIEW</span>
+            <h5>Converted Dataset</h5>
+            <p>Review the result before updating your current dataset.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-check2-square"></i>
+        </div>
+    </div>
 
     <div class="table-responsive">
         {{ preview | safe }}
@@ -87,12 +149,15 @@
     <form method="POST"
           action="{{ url_for('bonus.apply_type_detection') }}">
 
-        <button class="btn btn-success mt-4">
+        <button type="submit" class="btn btn-success mt-4">
+            <i class="bi bi-check-circle me-2"></i>
             Apply Conversions
         </button>
 
     </form>
+
 </div>
+
 {% endif %}
 
 {% endblock %}

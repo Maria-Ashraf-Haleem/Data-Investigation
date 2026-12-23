@@ -1,18 +1,49 @@
+
 {% extends "base.html" %}
 
-{% block title %}Select Worksheet{% endblock %}
+{% block title %}Select Worksheet | Data Investigation{% endblock %}
+{% block page_name %}Worksheet Selection{% endblock %}
 
 {% block content %}
 
-<div class="card border-0 shadow-sm p-4 mx-auto" style="max-width: 650px;">
+<div class="upload-card card p-4">
 
-    <h3 class="fw-bold">Select Excel Worksheet</h3>
+    <div class="text-center mb-4">
+        <div class="upload-icon">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+        </div>
 
-    <p class="text-secondary">
-        File: {{ filename }}
-    </p>
+        <span class="eyebrow">EXCEL IMPORT</span>
+        <h2 class="fw-bold" style="color: var(--navy);">
+            Select Your Worksheet
+        </h2>
 
-    <form action="{{ url_for('upload.select_sheet') }}" method="POST">
+        <p class="text-secondary">
+            Your Excel workbook contains multiple worksheets.
+            Choose the one you want to analyze.
+        </p>
+    </div>
+
+    <div class="file-summary mb-4">
+        <div class="section-icon">
+            <i class="bi bi-file-earmark-excel"></i>
+        </div>
+
+        <div>
+            <small>Selected Workbook</small>
+            <strong>{{ filename }}</strong>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <span class="badge-soft">
+            <i class="bi bi-layers me-1"></i>
+            {{ sheets|length }} Worksheets Available
+        </span>
+    </div>
+
+    <form action="{{ url_for('upload.select_sheet') }}"
+          method="POST">
 
         <label class="form-label">Available Worksheets</label>
 
@@ -22,8 +53,9 @@
             {% endfor %}
         </select>
 
-        <button class="btn btn-primary w-100">
-            Load Worksheet
+        <button type="submit" class="btn btn-primary w-100 py-3">
+            <i class="bi bi-check2-circle me-2"></i>
+            Load Selected Worksheet
         </button>
 
     </form>

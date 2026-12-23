@@ -1,39 +1,48 @@
 
 {% extends "base.html" %}
 
-{% block title %}Advanced Data Filtering{% endblock %}
+{% block title %}Advanced Filters | Data Investigation{% endblock %}
+{% block page_name %}Advanced Filters{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Advanced Data Filtering</h2>
-    <p class="text-secondary">
-        Filter your dataset using multiple conditions.
-    </p>
+<div class="page-heading">
+    <span class="eyebrow">INTERACTIVE DATA QUERY</span>
+    <h1>Advanced Data Filtering</h1>
+    <p>Build multiple conditions to isolate the records you need.</p>
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">FILTER BUILDER</span>
+            <h5>Define Your Conditions</h5>
+            <p>All conditions are applied together using AND logic.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-funnel"></i>
+        </div>
+    </div>
 
     <form method="POST" action="{{ url_for('bonus.apply_filters') }}">
 
         <div id="filter-container">
 
-            <div class="row g-2 mb-3 filter-row">
+            <div class="filter-row">
 
-                <div class="col-md-3">
+                <div>
                     <label class="form-label">Column</label>
-
                     <select name="filter_columns" class="form-select" required>
                         {% for column in columns %}
-                            <option value="{{ column }}">{{ column }}</option>
+                        <option value="{{ column }}">{{ column }}</option>
                         {% endfor %}
                     </select>
                 </div>
 
-                <div class="col-md-3">
+                <div>
                     <label class="form-label">Condition</label>
-
-                    <select name="operators" class="form-select">
+                    <select name="operators" class="form-select" required>
                         <option value="equals">Equals</option>
                         <option value="contains">Contains</option>
                         <option value="greater">Greater Than</option>
@@ -46,37 +55,49 @@
                     </select>
                 </div>
 
-                <div class="col-md-3">
+                <div>
                     <label class="form-label">Value</label>
-
                     <input type="text"
                            name="values"
                            class="form-control"
                            placeholder="Enter value">
                 </div>
 
-                <div class="col-md-3">
+                <div>
                     <label class="form-label">Second Value</label>
-
                     <input type="text"
                            name="second_values"
                            class="form-control"
                            placeholder="For Between">
                 </div>
 
+                <div class="filter-remove">
+                    <button type="button"
+                            class="remove-filter"
+                            disabled>
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
             </div>
 
         </div>
 
-        <button type="button"
-                id="add-filter"
-                class="btn btn-outline-secondary mb-3">
-            Add Another Condition
-        </button>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mt-4">
 
-        <button type="submit" class="btn btn-primary w-100">
-            Apply Filters
-        </button>
+            <button type="button"
+                    id="add-filter"
+                    class="btn btn-outline-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                Add Condition
+            </button>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-funnel-fill me-2"></i>
+                Apply Filters
+            </button>
+
+        </div>
 
     </form>
 
@@ -86,63 +107,85 @@
 
 <div class="row g-3 mb-4">
 
+    {% for label, value, icon in [
+        ("Original Rows", original_rows, "bi-database"),
+        ("Filtered Rows", filtered_rows, "bi-filter-circle"),
+        ("Applied Conditions", filters_count, "bi-sliders")
+    ] %}
+
     <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Original Rows</small>
-            <h3>{{ original_rows }}</h3>
+        <div class="card metric-card h-100">
+            <span class="metric-label">{{ label }}</span>
+            <strong class="metric-value">{{ "{:,}".format(value|int) }}</strong>
+            <div class="metric-icon metric-sage mt-2">
+                <i class="bi {{ icon }}"></i>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Filtered Rows</small>
-            <h3>{{ filtered_rows }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Applied Conditions</small>
-            <h3>{{ filters_count }}</h3>
-        </div>
-    </div>
+    {% endfor %}
 
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Filtered Dataset Preview</h5>
+<div class="card p-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">FILTER RESULTS</span>
+            <h5>Filtered Dataset</h5>
+            <p>Preview of the matching records.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-table"></i>
+        </div>
+    </div>
 
     <div class="table-responsive">
         {{ result | safe }}
     </div>
 
-    <div class="d-flex gap-2 mt-4 flex-wrap">
+    <div class="d-flex gap-2 flex-wrap mt-4">
 
         <a href="{{ url_for('bonus.export_filtered') }}"
            class="btn btn-success">
+            <i class="bi bi-file-earmark-arrow-down me-2"></i>
             Download Filtered CSV
         </a>
 
         <form method="POST"
               action="{{ url_for('bonus.reset_filters') }}">
 
-            <button class="btn btn-outline-secondary">
+            <button type="submit" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-counterclockwise me-2"></i>
                 Reset Filters
             </button>
 
         </form>
 
     </div>
+
 </div>
 
 {% endif %}
 
-<script>
-    const container = document.getElementById("filter-container");
-    const addButton = document.getElementById("add-filter");
+{% endblock %}
 
-    addButton.addEventListener("click", function () {
-        const original = container.querySelector(".filter-row");
+{% block scripts %}
+<script>
+    const filterContainer = document.getElementById("filter-container");
+    const addFilterButton = document.getElementById("add-filter");
+
+    function updateRemoveButtons() {
+        const rows = filterContainer.querySelectorAll(".filter-row");
+
+        rows.forEach(row => {
+            const button = row.querySelector(".remove-filter");
+            button.disabled = rows.length === 1;
+        });
+    }
+
+    addFilterButton.addEventListener("click", function () {
+        const original = filterContainer.querySelector(".filter-row");
         const clone = original.cloneNode(true);
 
         clone.querySelectorAll("input").forEach(input => {
@@ -153,8 +196,19 @@
             select.selectedIndex = 0;
         });
 
-        container.appendChild(clone);
+        filterContainer.appendChild(clone);
+        updateRemoveButtons();
     });
-</script>
 
+    filterContainer.addEventListener("click", function (event) {
+        const button = event.target.closest(".remove-filter");
+
+        if (!button || button.disabled) return;
+
+        button.closest(".filter-row").remove();
+        updateRemoveButtons();
+    });
+
+    updateRemoveButtons();
+</script>
 {% endblock %}

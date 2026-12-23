@@ -1,44 +1,125 @@
 
 {% extends "base.html" %}
 
-{% block title %}Data Quality Report{% endblock %}
+{% block title %}Data Quality Report | Data Investigation{% endblock %}
+{% block page_name %}Quality Report{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Automatic Data Quality Report</h2>
-    <p class="text-secondary">{{ dataset_name }}</p>
+<div class="page-heading d-flex justify-content-between align-items-start flex-wrap gap-3">
+    <div>
+        <span class="eyebrow">DATA QUALITY INTELLIGENCE</span>
+        <h1>Data Quality Report</h1>
+        <p>Evaluate completeness, consistency and potential quality issues.</p>
+        <span class="badge-soft mt-3">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+            {{ dataset_name }}
+        </span>
+    </div>
+
+    <a href="/export/pdf" class="btn btn-primary">
+        <i class="bi bi-file-earmark-pdf me-2"></i>
+        Download PDF Report
+    </a>
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4 text-center">
-    <h6 class="text-secondary">Data Quality Score</h6>
+<div class="card quality-score-card p-4 mb-4">
 
-    <h1 class="display-3 fw-bold
-        {% if report.quality_score >= 80 %}text-success
-        {% elif report.quality_score >= 60 %}text-warning
-        {% else %}text-danger{% endif %}">
-        {{ report.quality_score }}%
-    </h1>
+    <div class="row align-items-center g-4">
 
-    <p class="text-secondary mb-0">
-        Heuristic score based on missing values and duplicate rows.
-    </p>
+        <div class="col-md-4 text-center">
+            <span class="eyebrow">OVERALL QUALITY</span>
+
+            <div class="quality-score-circle">
+                <div>
+                    <strong>{{ report.quality_score }}</strong>
+                    <span>%</span>
+                </div>
+            </div>
+
+            <span class="quality-status">
+                {% if report.quality_score >= 80 %}
+                    Good Data Quality
+                {% elif report.quality_score >= 60 %}
+                    Needs Improvement
+                {% else %}
+                    Requires Attention
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="col-md-8">
+
+            <h5>Quality Assessment</h5>
+
+            <p class="text-secondary" style="font-size:12px; line-height:1.8;">
+                This score is an indicative metric calculated from missing values
+                and duplicate rows. It should be interpreted alongside the
+                individual quality indicators below.
+            </p>
+
+            <div class="quality-breakdown">
+                <div>
+                    <span>Data Completeness</span>
+                    <strong>{{ report.completeness }}%</strong>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar"
+                         style="width: {{ report.completeness }}%; background: var(--sage);">
+                    </div>
+                </div>
+            </div>
+
+            <div class="quality-breakdown mt-3">
+                <div>
+                    <span>Missing Values</span>
+                    <strong>{{ report.missing_percentage }}%</strong>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar bg-warning"
+                         style="width: {{ report.missing_percentage }}%;">
+                    </div>
+                </div>
+            </div>
+
+            <div class="quality-breakdown mt-3">
+                <div>
+                    <span>Duplicate Rows</span>
+                    <strong>{{ report.duplicate_percentage }}%</strong>
+                </div>
+
+                <div class="progress">
+                    <div class="progress-bar bg-danger"
+                         style="width: {{ report.duplicate_percentage }}%;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
 
 <div class="row g-3 mb-4">
 
-    {% for label, value in [
-        ("Rows", report.rows),
-        ("Columns", report.columns),
-        ("Missing Values", report.missing_total),
-        ("Duplicate Rows", report.duplicate_rows),
-        ("Completeness", report.completeness|string ~ "%")
+    {% for label, value, icon in [
+        ("Total Rows", report.rows, "bi-database"),
+        ("Total Columns", report.columns, "bi-columns-gap"),
+        ("Missing Values", report.missing_total, "bi-exclamation-circle"),
+        ("Duplicate Rows", report.duplicate_rows, "bi-copy"),
+        ("Constant Columns", report.constant_columns|length, "bi-dash-circle")
     ] %}
 
-    <div class="col-md-4 col-lg">
-        <div class="card border-0 shadow-sm p-3 h-100">
-            <small class="text-secondary">{{ label }}</small>
-            <h4 class="mt-2">{{ value }}</h4>
+    <div class="col-6 col-md">
+        <div class="card metric-card h-100">
+            <span class="metric-label">{{ label }}</span>
+            <strong class="metric-value">{{ "{:,}".format(value|int) }}</strong>
+            <div class="metric-icon metric-sage mt-2">
+                <i class="bi {{ icon }}"></i>
+            </div>
         </div>
     </div>
 
@@ -46,18 +127,28 @@
 
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Column Quality Details</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">COLUMN-LEVEL ANALYSIS</span>
+            <h5>Quality Details</h5>
+            <p>Inspect missing values, uniqueness and data types across columns.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-table"></i>
+        </div>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
                     <th>Column</th>
-                    <th>Type</th>
+                    <th>Data Type</th>
                     <th>Missing</th>
                     <th>Missing %</th>
-                    <th>Unique</th>
+                    <th>Unique Values</th>
                     <th>Constant</th>
                 </tr>
             </thead>
@@ -65,32 +156,110 @@
             <tbody>
                 {% for column in report.column_report %}
                 <tr>
-                    <td>{{ column.name }}</td>
-                    <td>{{ column.type }}</td>
+                    <td class="fw-semibold">{{ column.name }}</td>
+                    <td><span class="type-label">{{ column.type }}</span></td>
                     <td>{{ column.missing }}</td>
-                    <td>{{ column.missing_percentage }}%</td>
+                    <td>
+                        <span class="{% if column.missing_percentage > 0 %}value-warning{% else %}value-good{% endif %}">
+                            {{ column.missing_percentage }}%
+                        </span>
+                    </td>
                     <td>{{ column.unique }}</td>
-                    <td>{{ "Yes" if column.constant else "No" }}</td>
+                    <td>
+                        {% if column.constant %}
+                            <span class="status-label status-warning">Yes</span>
+                        {% else %}
+                            <span class="status-label status-good">No</span>
+                        {% endif %}
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+
 </div>
 
-<div class="card border-0 shadow-sm p-4">
-    <h5 class="fw-bold mb-3">Recommendations</h5>
+<div class="row g-4">
+
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">COLUMN REVIEW</span>
+                    <h5>Constant Columns</h5>
+                </div>
+                <div class="section-icon">
+                    <i class="bi bi-dash-circle"></i>
+                </div>
+            </div>
+
+            {% if report.constant_columns %}
+                {% for column in report.constant_columns %}
+                    <div class="recommendation-item">
+                        <i class="bi bi-info-circle"></i>
+                        <span>{{ column }}</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state compact">
+                    <i class="bi bi-check-circle"></i>
+                    <span>No constant columns detected.</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card p-4 h-100">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">COLUMN REVIEW</span>
+                    <h5>High Cardinality</h5>
+                </div>
+                <div class="section-icon">
+                    <i class="bi bi-list-ul"></i>
+                </div>
+            </div>
+
+            {% if report.high_cardinality_columns %}
+                {% for column in report.high_cardinality_columns %}
+                    <div class="recommendation-item">
+                        <i class="bi bi-info-circle"></i>
+                        <span>{{ column }}</span>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state compact">
+                    <i class="bi bi-check-circle"></i>
+                    <span>No high-cardinality columns detected.</span>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+<div class="card p-4 mt-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ACTIONABLE INSIGHTS</span>
+            <h5>Recommendations</h5>
+            <p>Suggested actions based on the detected quality issues.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-lightbulb"></i>
+        </div>
+    </div>
 
     {% for recommendation in report.recommendations %}
-        <div class="alert alert-info mb-2">
-            {{ recommendation }}
+        <div class="recommendation-item">
+            <i class="bi bi-arrow-right-circle"></i>
+            <span>{{ recommendation }}</span>
         </div>
     {% endfor %}
-</div>
 
-<a href="{{ url_for('export.export_pdf') }}"
-   class="btn btn-primary mt-4">
-    Download PDF Report
-</a>
+</div>
 
 {% endblock %}

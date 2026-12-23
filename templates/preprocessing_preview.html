@@ -1,32 +1,40 @@
 
 {% extends "base.html" %}
 
-{% block title %}Preprocessing Preview{% endblock %}
+{% block title %}Preprocessing Preview | Data Investigation{% endblock %}
+{% block page_name %}Preprocessing Preview{% endblock %}
 
 {% block content %}
 
-<div class="mb-4">
-    <h2 class="fw-bold">Preprocessing Results</h2>
-    <p class="text-secondary">
-        Review the transformed dataset before applying the changes.
-    </p>
+<div class="page-heading">
+    <span class="eyebrow">TRANSFORMATION REVIEW</span>
+    <h1>Preprocessing Results</h1>
+    <p>Review the transformed dataset and verify each operation before confirmation.</p>
+</div>
+
+<div class="alert custom-alert alert-info mb-4">
+    <i class="bi bi-info-circle-fill"></i>
+    These are preview results. Your current dataset will not be updated until you confirm.
 </div>
 
 <div class="row g-3 mb-4">
 
-    {% for label, value in [
-        ("Original Rows", summary.original_rows),
-        ("Final Rows", summary.final_rows),
-        ("Original Columns", summary.original_columns),
-        ("Final Columns", summary.final_columns),
-        ("Missing Before", summary.missing_before),
-        ("Missing After", summary.missing_after)
+    {% for label, value, icon in [
+        ("Original Rows", summary.original_rows, "bi-database"),
+        ("Final Rows", summary.final_rows, "bi-check2-square"),
+        ("Original Columns", summary.original_columns, "bi-columns"),
+        ("Final Columns", summary.final_columns, "bi-layout-three-columns"),
+        ("Missing Before", summary.missing_before, "bi-exclamation-circle"),
+        ("Missing After", summary.missing_after, "bi-check-circle")
     ] %}
 
-    <div class="col-md-4 col-lg-2">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">{{ label }}</small>
-            <h4>{{ value }}</h4>
+    <div class="col-6 col-md-4">
+        <div class="card metric-card h-100">
+            <span class="metric-label">{{ label }}</span>
+            <strong class="metric-value">{{ "{:,}".format(value|int) }}</strong>
+            <div class="metric-icon metric-sage mt-2">
+                <i class="bi {{ icon }}"></i>
+            </div>
         </div>
     </div>
 
@@ -34,72 +42,146 @@
 
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Applied Transformations</h5>
+<div class="card p-4 mb-4">
 
-    <p>
-        <strong>Missing Values:</strong>
-        {{ summary.missing_strategy }}
-    </p>
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">TRANSFORMATION SUMMARY</span>
+            <h5>Applied Operations</h5>
+            <p>Overview of the selected preprocessing configuration.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-sliders"></i>
+        </div>
+    </div>
 
-    <p>
-        <strong>Encoding:</strong>
-        {{ summary.encoding_method }}
-    </p>
+    <div class="transformation-item">
+        <div class="transformation-icon">
+            <i class="bi bi-grid-3x3-gap"></i>
+        </div>
+        <div>
+            <strong>Missing Values</strong>
+            <small>{{ summary.missing_strategy }}</small>
+        </div>
+    </div>
 
-    <p>
-        <strong>Encoding Columns:</strong>
-        {{ summary.encoding_columns|join(", ") if summary.encoding_columns else "None" }}
-    </p>
+    <div class="transformation-item">
+        <div class="transformation-icon">
+            <i class="bi bi-diagram-3"></i>
+        </div>
+        <div>
+            <strong>Categorical Encoding</strong>
+            <small>{{ summary.encoding_method }}</small>
+            <small>
+                Columns:
+                {{ summary.encoding_columns|join(", ") if summary.encoding_columns else "None" }}
+            </small>
+        </div>
+    </div>
 
-    <p>
-        <strong>Scaling:</strong>
-        {{ summary.scaling_details.method if summary.scaling_details else "None" }}
-    </p>
+    <div class="transformation-item">
+        <div class="transformation-icon">
+            <i class="bi bi-arrows-expand"></i>
+        </div>
+        <div>
+            <strong>Feature Scaling</strong>
+            <small>
+                {{ summary.scaling_details.method if summary.scaling_details else "None" }}
+            </small>
+            {% if summary.scaling_details %}
+            <small>
+                Columns:
+                {{ summary.scaling_details.columns|join(", ") }}
+            </small>
+            {% endif %}
+        </div>
+    </div>
 
-    {% if summary.scaling_details %}
-        <p>
-            <strong>Scaling Columns:</strong>
-            {{ summary.scaling_details.columns|join(", ") }}
-        </p>
-    {% endif %}
 </div>
 
 {% if summary.encoding_details %}
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Label Encoding Mapping</h5>
+
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">ENCODING DETAILS</span>
+            <h5>Label Encoding Mappings</h5>
+            <p>Review the mapping between original categories and numerical values.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-list-ol"></i>
+        </div>
+    </div>
 
     {% for column, mapping in summary.encoding_details.items() %}
+
+    <div class="subsection-divider">
         <h6>{{ column }}</h6>
-        <ul>
+
+        <div class="mapping-grid">
             {% for label, value in mapping.items() %}
-                <li>{{ label }} = {{ value }}</li>
+            <div class="mapping-item">
+                <span>{{ label }}</span>
+                <i class="bi bi-arrow-right"></i>
+                <strong>{{ value }}</strong>
+            </div>
             {% endfor %}
-        </ul>
+        </div>
+    </div>
+
     {% endfor %}
+
 </div>
+
 {% endif %}
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold mb-3">Processed Dataset Preview</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DATA PREVIEW</span>
+            <h5>Processed Dataset</h5>
+            <p>Preview the first records after transformation.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-table"></i>
+        </div>
+    </div>
 
     <div class="table-responsive">
         {{ preview | safe }}
     </div>
+
 </div>
 
-<div class="d-flex gap-2">
-    <form action="{{ url_for('preprocessing.apply_preprocessing') }}"
-          method="POST">
-        <button type="submit" class="btn btn-success">
-            Apply Preprocessing
-        </button>
-    </form>
+<div class="action-footer">
 
-    <a href="{{ url_for('preprocessing.preprocessing_page') }}"
-       class="btn btn-outline-secondary">
-        Back
-    </a>
+    <div>
+        <strong>Confirm Preprocessing</strong>
+        <small>Apply the reviewed transformations to your dataset.</small>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <a href="{{ url_for('preprocessing.preprocessing_page') }}"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back
+        </a>
+
+        <form action="{{ url_for('preprocessing.apply_preprocessing') }}"
+              method="POST">
+
+            <button type="submit" class="btn btn-success">
+                <i class="bi bi-check-circle me-2"></i>
+                Apply Preprocessing
+            </button>
+
+        </form>
+
+    </div>
+
 </div>
 
 {% endblock %}

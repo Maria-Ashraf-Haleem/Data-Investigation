@@ -1,59 +1,91 @@
+
 {% extends "base.html" %}
 
-{% block title %}Dataset Profile{% endblock %}
+{% block title %}Dataset Profile | Data Investigation{% endblock %}
+{% block page_name %}Dataset Profile{% endblock %}
 
 {% block content %}
 
-<h2 class="fw-bold mb-1">Dataset Overview</h2>
-<p class="text-secondary mb-4">{{ dataset_name }}</p>
+<div class="page-heading d-flex justify-content-between align-items-start flex-wrap gap-3">
+
+    <div>
+        <span class="eyebrow">DATASET OVERVIEW</span>
+        <h1>Dataset Profile</h1>
+        <p>Understand the structure, characteristics and statistical properties of your data.</p>
+
+        <span class="badge-soft mt-3">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+            {{ dataset_name }}
+        </span>
+    </div>
+
+    <a href="/" class="btn btn-outline-primary">
+        <i class="bi bi-cloud-arrow-up me-2"></i>
+        Upload Another Dataset
+    </a>
+
+</div>
 
 <div class="row g-3 mb-4">
 
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Rows</small>
-            <h3>{{ report.rows }}</h3>
+    {% for label, value, icon in [
+        ("Total Rows", report.rows, "bi-database"),
+        ("Total Columns", report.columns, "bi-columns-gap"),
+        ("Missing Values", report.missing_total, "bi-exclamation-circle"),
+        ("Duplicate Rows", report.duplicates, "bi-copy")
+    ] %}
+
+    <div class="col-6 col-md-3">
+        <div class="card metric-card h-100">
+            <span class="metric-label">{{ label }}</span>
+            <strong class="metric-value">{{ "{:,}".format(value|int) }}</strong>
+            <div class="metric-icon metric-sage mt-2">
+                <i class="bi {{ icon }}"></i>
+            </div>
         </div>
     </div>
 
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Columns</small>
-            <h3>{{ report.columns }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Missing Values</small>
-            <h3>{{ report.missing_total }}</h3>
-        </div>
-    </div>
-
-    <div class="col-md-3">
-        <div class="card border-0 shadow-sm p-3">
-            <small class="text-secondary">Duplicate Rows</small>
-            <h3>{{ report.duplicates }}</h3>
-        </div>
-    </div>
+    {% endfor %}
 
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold">Dataset Preview</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DATA PREVIEW</span>
+            <h5>Dataset Sample</h5>
+            <p>Preview the first records in your uploaded dataset.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-table"></i>
+        </div>
+    </div>
+
     <div class="table-responsive">
         {{ report.preview | safe }}
     </div>
+
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold">Column Information</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">DATA STRUCTURE</span>
+            <h5>Column Information</h5>
+            <p>Explore the data type, completeness and uniqueness of every variable.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-layout-three-columns"></i>
+        </div>
+    </div>
 
     <div class="table-responsive">
         <table class="table table-hover">
             <thead>
                 <tr>
-                    <th>Column</th>
+                    <th>Column Name</th>
                     <th>Data Type</th>
                     <th>Non-Null</th>
                     <th>Missing</th>
@@ -65,8 +97,8 @@
             <tbody>
                 {% for column in report.column_details %}
                 <tr>
-                    <td>{{ column.name }}</td>
-                    <td>{{ column.type }}</td>
+                    <td class="fw-semibold">{{ column.name }}</td>
+                    <td><span class="type-label">{{ column.type }}</span></td>
                     <td>{{ column.non_null }}</td>
                     <td>{{ column.missing }}</td>
                     <td>{{ column.missing_percentage }}%</td>
@@ -76,29 +108,62 @@
             </tbody>
         </table>
     </div>
+
 </div>
 
-<div class="card border-0 shadow-sm p-4 mb-4">
-    <h5 class="fw-bold">Numerical Statistics</h5>
+<div class="card p-4 mb-4">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">STATISTICAL OVERVIEW</span>
+            <h5>Numerical Statistics</h5>
+            <p>Summary statistics for numerical variables.</p>
+        </div>
+        <div class="section-icon">
+            <i class="bi bi-calculator"></i>
+        </div>
+    </div>
 
     {% if report.numeric_summary %}
         <div class="table-responsive">
             {{ report.numeric_summary | safe }}
         </div>
     {% else %}
-        <p class="text-secondary">No numerical columns were detected.</p>
+        <div class="empty-state">
+            <i class="bi bi-bar-chart"></i>
+            <strong>No numerical columns detected</strong>
+            <span>Statistical summaries are unavailable for this dataset.</span>
+        </div>
     {% endif %}
+
 </div>
 
-<div class="text-secondary">
-    Dataset Memory Usage: {{ report.memory_mb }} MB
+<div class="card p-4 mb-4">
+    <div class="d-flex align-items-center gap-3">
+        <div class="section-icon">
+            <i class="bi bi-memory"></i>
+        </div>
+        <div>
+            <small class="text-secondary">Dataset Memory Usage</small>
+            <h5 class="mb-0">{{ report.memory_mb }} MB</h5>
+        </div>
+    </div>
 </div>
 
-<a href="/" class="btn btn-outline-primary mt-4">
-    Upload Another Dataset
-</a>
-<a href="{{ url_for('cleaning.cleaning_page') }}"
-   class="btn btn-primary mt-4">
-    Open Data Cleaning
-</a>
+<div class="d-flex gap-2 flex-wrap">
+
+    <a href="{{ url_for('cleaning.cleaning_page') }}"
+       class="btn btn-primary">
+        <i class="bi bi-brush me-2"></i>
+        Open Data Cleaning
+    </a>
+
+    <a href="{{ url_for('main.dashboard') }}"
+       class="btn btn-outline-primary">
+        <i class="bi bi-grid me-2"></i>
+        Dashboard
+    </a>
+
+</div>
+
 {% endblock %}
