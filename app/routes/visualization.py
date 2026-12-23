@@ -74,6 +74,22 @@ def visualization_page():
                 config={"responsive": True}
             )
 
+            upload_id = session.get("upload_id")
+            export_folder = current_app.config["EXPORT_FOLDER"]
+
+            os.makedirs(export_folder, exist_ok=True)
+
+            chart_path = os.path.join(
+                export_folder,
+                f"{upload_id}_latest_chart.html"
+            )
+
+            figure.write_html(
+                chart_path,
+                include_plotlyjs="cdn",
+                config={"responsive": True}
+            )
+
         except ValueError as error:
             flash(str(error), "error")
 

@@ -1,0 +1,94 @@
+
+{% extends "base.html" %}
+
+{% block title %}Data Explorer{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Data Explorer</h2>
+    <p class="text-secondary">{{ dataset_name }}</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Rows</small>
+            <h3>{{ rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-3">
+            <small class="text-secondary">Columns</small>
+            <h3>{{ columns }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold mb-3">Column Information</h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Column</th>
+                    <th>Data Type</th>
+                    <th>Category</th>
+                    <th>Non-Null</th>
+                    <th>Missing</th>
+                    <th>Unique</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for column in column_details %}
+                <tr>
+                    <td>{{ column.name }}</td>
+                    <td>{{ column.type }}</td>
+                    <td>{{ column.category }}</td>
+                    <td>{{ column.non_null }}</td>
+                    <td>{{ column.missing }}</td>
+                    <td>{{ column.unique }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">First 10 Rows</h5>
+
+    <div class="table-responsive">
+        {{ first_rows | safe }}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">Last 10 Rows</h5>
+
+    <div class="table-responsive">
+        {{ last_rows | safe }}
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm p-4 mb-4">
+    <h5 class="fw-bold">Numerical Statistics</h5>
+
+    {% if statistics %}
+        <div class="table-responsive">
+            {{ statistics | safe }}
+        </div>
+    {% else %}
+        <p class="text-secondary">No numerical columns available.</p>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('main.dashboard') }}"
+   class="btn btn-outline-primary">
+    Back to Dashboard
+</a>
+
+{% endblock %}

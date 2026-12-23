@@ -1,0 +1,93 @@
+
+{% extends "base.html" %}
+
+{% block title %}Export & Download{% endblock %}
+
+{% block content %}
+
+<div class="mb-4">
+    <h2 class="fw-bold">Export & Download</h2>
+    <p class="text-secondary">{{ dataset_name }}</p>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <small class="text-secondary">Current Rows</small>
+            <h3>{{ rows }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4">
+            <small class="text-secondary">Current Columns</small>
+            <h3>{{ columns }}</h3>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Dataset Export</h5>
+
+            <p class="text-secondary">
+                Download your current dataset after applied cleaning and preprocessing.
+            </p>
+
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('export.export_csv') }}"
+                   class="btn btn-primary">
+                    Download CSV
+                </a>
+
+                <a href="{{ url_for('export.export_excel') }}"
+                   class="btn btn-outline-primary">
+                    Download Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Analysis Report</h5>
+
+            <p class="text-secondary">
+                Generate a PDF report containing dataset statistics,
+                column information and data quality metrics.
+            </p>
+
+            <a href="{{ url_for('export.export_pdf') }}"
+               class="btn btn-success mt-auto">
+                Download PDF Report
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm p-4 h-100">
+            <h5 class="fw-bold">Visualization Export</h5>
+
+            <p class="text-secondary">
+                Download the latest generated interactive chart.
+            </p>
+
+            {% if chart_available %}
+                <a href="{{ url_for('export.export_chart') }}"
+                   class="btn btn-outline-success">
+                    Download Interactive Chart
+                </a>
+            {% else %}
+                <a href="{{ url_for('visualization.visualization_page') }}"
+                   class="btn btn-outline-primary">
+                    Generate a Chart First
+                </a>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

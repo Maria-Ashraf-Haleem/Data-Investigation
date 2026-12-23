@@ -23,11 +23,13 @@
         <div class="collapse navbar-collapse" id="mainNavigation">
             <div class="navbar-nav ms-auto">
                 <a class="nav-link" href="/">Upload</a>
-                <a class="nav-link" href="{{ url_for('upload.profile') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                <a class="nav-link" href="{{ url_for('main.explorer') }}">Data Explorer</a>
                 <a class="nav-link" href="{{ url_for('cleaning.cleaning_page') }}">Cleaning</a>
                 <a class="nav-link" href="{{ url_for('analysis.analysis_page') }}">EDA</a>
                 <a class="nav-link" href="{{ url_for('visualization.visualization_page') }}">Visualization</a>
                 <a class="nav-link" href="{{ url_for('preprocessing.preprocessing_page') }}">Preprocessing</a>
+                <a class="nav-link" href="{{ url_for('export.export_page') }}">Export</a>
             </div>
         </div>
     </div>
